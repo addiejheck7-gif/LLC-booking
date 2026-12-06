@@ -1,0 +1,11 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Netlify's Next.js runtime (OpenNext adapter): App Router, API routes,
+# server actions and dynamic rendering all run as Netlify Functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
