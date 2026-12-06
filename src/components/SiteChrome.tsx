@@ -40,7 +40,7 @@ export function Hero() {
           <span className="size-1.5 rounded-full bg-brand-500" /> Now booking in {site.serviceArea}
         </p>
         <h1 className="mt-5 max-w-3xl text-4xl font-extrabold tracking-tight text-stone-900 sm:text-6xl">
-          Trusted help for your <span className="text-brand-700">kids, pets & plants.</span>
+          Trusted help for your <span className="text-brand-700">kids, pets & more!</span>
         </h1>
         <p className="mt-5 max-w-2xl text-lg text-stone-600">{site.tagline}</p>
         <div className="mt-8 flex flex-wrap gap-3">
