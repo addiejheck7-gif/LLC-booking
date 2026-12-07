@@ -55,7 +55,7 @@ export async function sendNewBookingEmail(
         .join("")}
     </table>
     <p style="margin:24px 0">
-      <a href="${esc(adminUrl)}" style="background:#0f766e;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">
+      <a href="${esc(adminUrl)}" style="background:#c81866;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">
         Open dashboard to confirm or decline
       </a>
     </p>

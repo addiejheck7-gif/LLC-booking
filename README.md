@@ -66,8 +66,8 @@ Open http://localhost:3000.
 
 ### Test checklist
 
-1. **Calendar**: open-hours slots are green. Switch between Week and Month.
-2. **Book**: click a green slot, fill in the form and submit. You should see "Request sent!", and the slot turns
+1. **Calendar**: open-hours slots are pink. Switch between Week and Month.
+2. **Book**: click a pink slot, fill in the form and submit. You should see "Request sent!", and the slot turns
    yellow (**Pending**).
 3. **Email**: check `OWNER_EMAIL` for the alert. If nothing arrives, look in the terminal for an `[email]` line
    explaining why.
@@ -94,7 +94,8 @@ Open http://localhost:3000.
   variables, or edit `src/config/site.ts`. That file also sets the booking window (90 days ahead) and
   the minimum same-day notice (60 minutes).
 - Hero text: `src/components/SiteChrome.tsx`.
-- Brand colors: the `--color-brand-*` values in `src/app/globals.css`.
+- Brand colors (pink) and pastel accents: the `--color-brand-*` and pastel values in `src/app/globals.css`.
+- Fonts: Bricolage Grotesque (headings) and Plus Jakarta Sans (text), installed from npm and imported in `src/app/layout.tsx`.
 - Bookings use 30-minute slots (`SLOT` in `src/lib/slots.ts`).
 
 ## Project layout

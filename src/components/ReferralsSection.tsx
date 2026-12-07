@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CircleCheck, LoaderCircle, MessageSquareQuote, Star } from "lucide-react";
+import { Eyebrow } from "@/components/SiteChrome";
 import type { Referral, Service } from "@/lib/types";
 
 export function Stars({ rating, className = "size-4" }: { rating: number; className?: string }) {
@@ -63,8 +64,8 @@ export default function ReferralsSection({
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Referrals & reviews</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">What neighbors are saying</h2>
+            <Eyebrow>Referrals & reviews</Eyebrow>
+            <h2 className="mt-4 text-4xl font-extrabold sm:text-5xl">What neighbors are saying</h2>
           </div>
           <button type="button" className="btn-secondary" onClick={() => { setOpen((o) => !o); setDone(false); }}>
             <MessageSquareQuote className="size-4" />
@@ -133,10 +134,13 @@ export default function ReferralsSection({
           </div>
         ) : (
           <div className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3">
-            {referrals.map((r) => (
-              <figure key={r.id} className="card mb-5 break-inside-avoid p-6">
+            {referrals.map((r, i) => (
+              <figure key={r.id} className={`card mb-5 break-inside-avoid p-6 ${["bg-white", "bg-brand-50", "bg-lilac/60", "bg-peach/50"][i % 4]}`}>
                 <Stars rating={r.rating} />
-                <blockquote className="mt-3 text-[15px] leading-relaxed text-stone-700">“{r.quote}”</blockquote>
+                <blockquote className="mt-3 text-[15px] leading-relaxed text-stone-700">
+                  <span aria-hidden className="-mb-3 block font-display text-5xl leading-none text-brand-300">“</span>
+                  {r.quote}
+                </blockquote>
                 <figcaption className="mt-4 text-sm">
                   <span className="font-semibold text-stone-900">{r.client_name}</span>
                   {(r.neighborhood || serviceName(r.service_id)) && (

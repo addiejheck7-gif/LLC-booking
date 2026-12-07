@@ -28,9 +28,9 @@ export function visibleRange(view: CalendarView, anchor: string) {
 }
 
 const CELL: Record<SlotStatus, string> = {
-  open: "bg-brand-100/80 hover:bg-brand-200 cursor-pointer",
+  open: "bg-brand-100 hover:bg-brand-200 cursor-pointer",
   pending: "bg-amber-100 text-amber-900",
-  confirmed: "bg-rose-100 text-rose-900",
+  confirmed: "bg-violet-200 text-violet-900",
   blocked: "bg-stone-200 text-stone-600 hatch",
   closed: "bg-white",
   past: "bg-stone-100/70",
@@ -285,7 +285,7 @@ function MonthGrid({
                 ) : s.open > 0 ? (
                   <span className="font-medium text-brand-700">{s.open / 2}h open</span>
                 ) : (
-                  <span className="font-medium text-rose-700">Full</span>
+                  <span className="font-medium text-violet-700">Full</span>
                 )}
                 {(s.pending > 0 || s.confirmed > 0) && (
                   <span className="mt-0.5 flex gap-1">
@@ -296,8 +296,8 @@ function MonthGrid({
                       </span>
                     )}
                     {s.confirmed > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-rose-700">
-                        <span className="size-1.5 rounded-full bg-rose-500" />
+                      <span className="inline-flex items-center gap-0.5 text-violet-700">
+                        <span className="size-1.5 rounded-full bg-violet-500" />
                         {detailed && s.confirmed}
                       </span>
                     )}
@@ -316,7 +316,7 @@ function Legend({ showSelection }: { showSelection: boolean }) {
   const items: [string, string][] = [
     ["bg-brand-100 border border-brand-200", "Open"],
     ["bg-amber-100 border border-amber-200", "Pending"],
-    ["bg-rose-100 border border-rose-200", "Booked"],
+    ["bg-violet-200 border border-violet-300", "Booked"],
     ["bg-stone-200 hatch", "Unavailable"],
     ...(showSelection ? ([["bg-brand-700", "Your selection"]] as [string, string][]) : []),
   ];

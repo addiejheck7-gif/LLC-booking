@@ -7,7 +7,8 @@ import AvailabilityCalendar, {
   visibleRange,
   type CalendarView,
 } from "@/components/AvailabilityCalendar";
-import ServiceIcon from "@/components/ServiceIcon";
+import ServiceIcon, { serviceTint } from "@/components/ServiceIcon";
+import { Eyebrow } from "@/components/SiteChrome";
 import { addDays, formatDate, formatRange, formatTime, toHHMM } from "@/lib/dates";
 import { money, rateLabel } from "@/lib/format";
 import { endOptions, startOptions } from "@/lib/slots";
@@ -196,8 +197,8 @@ export default function ServicesAndBooking({
       <section id="services" className="scroll-mt-20 py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Services & rates</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Help around the house, done right</h2>
+            <Eyebrow>Services & rates</Eyebrow>
+            <h2 className="mt-4 text-4xl font-extrabold sm:text-5xl">Help around the house, done right</h2>
             <p className="mt-3 text-stone-600">
               Simple, upfront pricing. Every request is reviewed and confirmed personally.
             </p>
@@ -207,13 +208,13 @@ export default function ServicesAndBooking({
           ) : (
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {services.map((s) => (
-                <article key={s.id} className="card group flex flex-col p-6 transition hover:-translate-y-0.5 hover:shadow-md">
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                <article key={s.id} className={`card group flex flex-col bg-gradient-to-b ${serviceTint(s.id).card} to-white to-60% p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10`}>
+                  <div className={`flex size-14 items-center justify-center rounded-2xl ${serviceTint(s.id).tile} transition duration-300 group-hover:-rotate-6 group-hover:scale-105`}>
                     <ServiceIcon id={s.id} className="size-6" />
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold">{s.name}</h3>
+                  <h3 className="mt-5 text-xl font-bold">{s.name}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600">{s.description}</p>
-                  <p className="mt-5 text-2xl font-bold text-stone-900">
+                  <p className="mt-5 font-display text-3xl font-extrabold text-stone-900">
                     {money(s.rate)}
                     <span className="text-sm font-medium text-stone-500"> / {s.rate_unit}</span>
                   </p>
@@ -228,13 +229,13 @@ export default function ServicesAndBooking({
       </section>
 
       {/* ---------------- Availability & Booking ---------------- */}
-      <section id="book" className="scroll-mt-20 border-y border-stone-200 bg-white py-16 sm:py-20">
+      <section id="book" className="scroll-mt-20 rounded-[2.5rem] bg-gradient-to-b from-white via-white to-brand-50/70 py-16 shadow-[0_-20px_60px_-40px_rgb(200_24_102/0.35)] sm:mx-3 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">Availability</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Pick a time that works for you</h2>
+            <Eyebrow>Availability</Eyebrow>
+            <h2 className="mt-4 text-4xl font-extrabold sm:text-5xl">Pick a time that works for you</h2>
             <p className="mt-3 text-stone-600">
-              Tap any green slot to start a request. Times are shown in local time ({site.timezone.replace("_", " ")}).
+              Tap any pink slot to start a request. Times are shown in local time ({site.timezone.replace("_", " ")}).
             </p>
           </div>
 
@@ -290,7 +291,7 @@ export default function ServicesAndBooking({
                 className="card scroll-mt-24 space-y-4 p-5 sm:p-6 lg:sticky lg:top-24"
                 noValidate={false}
               >
-                <h3 className="text-lg font-semibold">Request a booking</h3>
+                <h3 className="text-2xl font-bold">Request a booking</h3>
 
                 {success && (
                   <div className="flex gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-900 ring-1 ring-brand-200" role="status">
