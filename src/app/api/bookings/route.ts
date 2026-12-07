@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { site } from "@/config/site";
 import { fetchCalendarData } from "@/lib/calendar";
 import { addDays, isValidDate, nowInTz, toMinutes } from "@/lib/dates";
-import { sendNewBookingEmail } from "@/lib/email";
-import { rateLabel } from "@/lib/format";
+import { sendCustomerEmail, sendNewBookingEmail, siteOrigin } from "@/lib/email";
 import { validateRange } from "@/lib/slots";
 import { isSupabaseConfigured, publicClient } from "@/lib/supabase";
 
@@ -104,15 +103,22 @@ export async function POST(req: Request) {
     return bad("Could not save your booking. Please try again.", 500);
   }
 
-  const origin = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || new URL(req.url).origin).replace(/\/$/, "");
-  const email = await sendNewBookingEmail(
-    {
-      serviceName: service.name,
-      rateText: rateLabel(Number(service.rate), service.rate_unit),
-      ...input,
-    },
-    `${origin}/admin`,
-  );
+  const origin = await siteOrigin();
+  const details = {
+    serviceName: service.name,
+    rate: Number(service.rate),
+    rateUnit: service.rate_unit,
+    ...input,
+  };
+  // Owner alert + customer "request received" email, in parallel.
+  // Email problems never fail the booking; they're logged on the server.
+  const [ownerEmail, customerEmail] = await Promise.all([
+    sendNewBookingEmail(details, `${origin}/admin`),
+    sendCustomerEmail("received", details, origin),
+  ]);
 
-  return NextResponse.json({ ok: true, emailed: email.sent }, { status: 201 });
+  return NextResponse.json(
+    { ok: true, emailed: ownerEmail.sent, customerEmailed: customerEmail.sent },
+    { status: 201 },
+  );
 }

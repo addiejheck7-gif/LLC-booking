@@ -48,7 +48,7 @@ export default function ServicesAndBooking({
   const [contact, setContact] = useState(emptyContact);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<{ when: string; service: string; emailed: boolean } | null>(null);
+  const [success, setSuccess] = useState<{ when: string; service: string; customerEmailed: boolean } | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   const { from, to } = visibleRange(view, anchor);
@@ -172,7 +172,7 @@ export default function ServicesAndBooking({
       setSuccess({
         service: service?.name ?? "Your booking",
         when: `${formatDate(date, { weekday: "long", month: "long", day: "numeric" })}, ${formatRange(start, end)}`,
-        emailed: Boolean(json.emailed),
+        customerEmailed: Boolean(json.customerEmailed),
       });
       setContact(emptyContact);
       setStart(null);
@@ -301,6 +301,7 @@ export default function ServicesAndBooking({
                       <p className="mt-1">
                         {success.service}, {success.when}. Your time is held as <strong>pending</strong>; you&apos;ll
                         hear back soon to confirm.
+                        {success.customerEmailed && " We've emailed you a copy of your request."}
                       </p>
                     </div>
                   </div>

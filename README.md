@@ -33,16 +33,31 @@ The database itself prevents double-booking with an exclusion constraint: two `p
 never overlap, even if two people submit at the same moment. A trigger also rejects bookings outside your hours or
 inside blocked time. Declining or cancelling a booking frees the slot right away.
 
-## 2. Set up Resend (email alerts)
+## 2. Set up Resend (emails)
+
+The site sends these emails:
+
+| Email | Sent to | When |
+| --- | --- | --- |
+| New booking request (all client details + link to `/admin`) | You (`OWNER_EMAIL`) | A client submits a request |
+| Request received (pending) | Client | A client submits a request |
+| Booking confirmed (service, date/time, address, estimated price) | Client | You click **Confirm** |
+| Sorry, we can't make that time (+ "Pick another time" link) | Client | You click **Decline** |
+| Booking cancelled (+ "Book another time" link) | Client | You click **Cancel booking** |
+
+Replies to client emails go to `OWNER_EMAIL`; replies to your alerts go to the client.
+After Confirm/Decline/Cancel, the dashboard tells you whether the client was emailed. An email
+problem never blocks a booking or a status change.
 
 1. Sign up at [resend.com](https://resend.com) and create an API key, for `RESEND_API_KEY`.
 2. Set `OWNER_EMAIL` to the address that should receive booking alerts.
-3. Without a verified domain, Resend's test sender (`onboarding@resend.dev`) **only delivers to the email you
-   signed up to Resend with**, so use that address as `OWNER_EMAIL` at first. Later you can verify your own domain
-   in Resend and set `RESEND_FROM_EMAIL="Bookings <bookings@yourdomain.com>"`.
-
-Each alert includes the service, date and time, every client detail, and a button that opens `/admin`.
-Replying to the email goes straight to the client.
+3. **Verify a domain so clients receive emails.** Until you do, Resend's test sender
+   (`onboarding@resend.dev`) **only delivers to the email you signed up to Resend with**: you'll get your
+   alerts, but client emails will fail (the dashboard will say so). To fix it:
+   - In Resend go to **Domains → Add domain** and add the DNS records it shows at your domain registrar.
+   - Once it shows **Verified**, set `RESEND_FROM_EMAIL="Neighborly Hands <bookings@yourdomain.com>"`
+     in `.env.local` and in Netlify, then redeploy.
+   - Before that, you can test client emails by booking with your own Resend sign-up email as the client.
 
 ## 3. Run it locally
 
@@ -69,11 +84,12 @@ Open http://localhost:3000.
 1. **Calendar**: open-hours slots are pink. Switch between Week and Month.
 2. **Book**: click a pink slot, fill in the form and submit. You should see "Request sent!", and the slot turns
    yellow (**Pending**).
-3. **Email**: check `OWNER_EMAIL` for the alert. If nothing arrives, look in the terminal for an `[email]` line
-   explaining why.
+3. **Email**: check `OWNER_EMAIL` for the alert, and the client address for the "Request received" email.
+   If nothing arrives, look in the terminal for an `[email]` line explaining why.
 4. **Double-booking**: try booking the same time again. It no longer shows as open, and a forced request is rejected.
 5. **Admin**: go to http://localhost:3000/admin and log in with `ADMIN_PASSWORD`. Click **Confirm** and the public
-   calendar shows **Booked**. Click **Decline** and the slot opens up again.
+   calendar shows **Booked** and the client gets a confirmation email. Click **Decline** and the slot opens up
+   again and the client is emailed.
 6. **Hours & time off**: change your weekly hours or block a date, then reload `/` to see it.
 7. **Rates**: change a rate and save. The public card and booking form update.
 8. **Referrals**: submit a review on `/`. It appears in `/admin → Referrals` as "Awaiting approval" and is only

@@ -3,21 +3,24 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, clearAdminCookie, isAdmin, setAdminCookie } from "@/lib/auth";
-import { isValidDate, toMinutes } from "@/lib/dates";
+import { hhmm, isValidDate, toMinutes } from "@/lib/dates";
+import { sendCustomerEmail, siteOrigin, type CustomerEmailKind } from "@/lib/email";
 import { adminClient } from "@/lib/supabase-admin";
 import type { AvailabilityRule, BookingStatus, RateUnit } from "@/lib/types";
 
-export type ActionResult = { ok: true } | { ok: false; error: string };
+/** `notice` is an optional message to show the owner after success (e.g. email status). */
+export type ActionResult = { ok: true; notice?: string; warning?: boolean } | { ok: false; error: string };
+type Notice = { notice: string; warning?: boolean };
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$|^24:00$/;
 
-async function run(fn: () => Promise<void>): Promise<ActionResult> {
+async function run(fn: () => Promise<Notice | void>): Promise<ActionResult> {
   if (!(await isAdmin())) return { ok: false, error: "Your session expired. Please log in again." };
   try {
-    await fn();
+    const result = await fn();
     revalidatePath("/admin");
     revalidatePath("/");
-    return { ok: true };
+    return result ? { ok: true, ...result } : { ok: true };
   } catch (err) {
     console.error("[admin action]", err);
     const msg =
@@ -54,9 +57,48 @@ export async function logoutAction() {
 export async function setBookingStatus(id: string, status: BookingStatus) {
   return run(async () => {
     if (!["pending", "confirmed", "declined", "cancelled"].includes(status)) throw new Error("Invalid status.");
-    const res = await adminClient().from("bookings").update({ status }).eq("id", id);
+    const sb = adminClient();
+
+    const { data: booking, error: findErr } = await sb.from("bookings").select("*").eq("id", id).maybeSingle();
+    if (findErr) throw findErr;
+    if (!booking) throw new Error("Booking not found.");
+    if (booking.status === status) return; // nothing changed, don't email again
+
+    const res = await sb.from("bookings").update({ status }).eq("id", id);
     if (res.error?.code === "23P01") throw new Error("That time now overlaps another active booking.");
     check(res);
+
+    // Email the customer about confirm / decline / cancel.
+    if (status === "pending") return;
+    const { data: service } = await sb
+      .from("services")
+      .select("name,rate,rate_unit")
+      .eq("id", booking.service_id)
+      .maybeSingle();
+    const result = await sendCustomerEmail(
+      status as CustomerEmailKind,
+      {
+        serviceName: service?.name ?? booking.service_id,
+        rate: Number(service?.rate ?? 0),
+        rateUnit: service?.rate_unit ?? "visit",
+        date: booking.booking_date,
+        start: hhmm(booking.start_time)!,
+        end: hhmm(booking.end_time)!,
+        name: booking.client_name,
+        phone: booking.phone,
+        email: booking.email,
+        address: booking.address,
+        notes: booking.notes ?? "",
+      },
+      await siteOrigin(),
+    );
+    const verb = { confirmed: "confirmed", declined: "declined", cancelled: "cancelled" }[status];
+    return result.sent
+      ? { notice: `Booking ${verb}. ${booking.client_name} was emailed at ${booking.email}.` }
+      : {
+          notice: `Booking ${verb}, but the email to ${booking.email} wasn't sent: ${result.error ?? "unknown error"}`,
+          warning: true,
+        };
   });
 }
 

@@ -40,12 +40,16 @@ function useRunner() {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
-  const run = (fn: () => Promise<ActionResult>, okMessage?: string, onOk?: () => void) =>
+  const run = (
+    fn: () => Promise<ActionResult>,
+    okMessage?: string,
+    onOk?: (res: Extract<ActionResult, { ok: true }>) => void,
+  ) =>
     startTransition(async () => {
       setError(null);
       const res = await fn();
       if (!res.ok) return setError(res.error);
-      onOk?.();
+      onOk?.(res);
       if (okMessage) {
         setFlash(okMessage);
         setTimeout(() => setFlash(null), 2500);
@@ -104,6 +108,7 @@ export function BookingsPanel({ bookings, services, now }: { bookings: Booking[]
     .filter((b) => !pending.includes(b) && !confirmed.includes(b))
     .sort((a, b) => (a.booking_date < b.booking_date ? 1 : -1));
   const list = { pending, confirmed, history }[filter];
+  const [notice, setNotice] = useState<{ text: string; warning: boolean } | null>(null);
 
   const filters = [
     { id: "pending" as const, label: "Pending", count: pending.length },
@@ -112,7 +117,26 @@ export function BookingsPanel({ bookings, services, now }: { bookings: Booking[]
   ];
 
   return (
-    <Panel title="Bookings" description="Confirming or declining updates the public calendar immediately.">
+    <Panel
+      title="Bookings"
+      description="Confirming, declining or cancelling updates the public calendar immediately and emails the client."
+    >
+      {notice && (
+        <div
+          role="status"
+          className={`mb-5 flex items-start justify-between gap-3 rounded-xl px-4 py-3 text-sm ring-1 ${
+            notice.warning ? "bg-amber-50 text-amber-900 ring-amber-200" : "bg-brand-50 text-brand-900 ring-brand-200"
+          }`}
+        >
+          <p className="flex items-start gap-2">
+            {notice.warning ? <Mail className="mt-0.5 size-4 shrink-0" /> : <CircleCheck className="mt-0.5 size-4 shrink-0" />}
+            {notice.text}
+          </p>
+          <button onClick={() => setNotice(null)} aria-label="Dismiss" className="rounded p-0.5 opacity-60 hover:opacity-100">
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
       <div className="mb-5 flex flex-wrap gap-2">
         {filters.map((f) => (
           <button
@@ -131,7 +155,12 @@ export function BookingsPanel({ bookings, services, now }: { bookings: Booking[]
       ) : (
         <div className="space-y-4">
           {list.map((b) => (
-            <BookingCard key={b.id} booking={b} service={services.find((s) => s.id === b.service_id)} />
+            <BookingCard
+              key={b.id}
+              booking={b}
+              service={services.find((s) => s.id === b.service_id)}
+              onNotice={(text, warning) => setNotice({ text, warning })}
+            />
           ))}
         </div>
       )}
@@ -139,14 +168,22 @@ export function BookingsPanel({ bookings, services, now }: { bookings: Booking[]
   );
 }
 
-function BookingCard({ booking: b, service }: { booking: Booking; service?: Service }) {
+function BookingCard({
+  booking: b,
+  service,
+  onNotice,
+}: {
+  booking: Booking;
+  service?: Service;
+  onNotice: (text: string, warning: boolean) => void;
+}) {
   const { pending, error, run } = useRunner();
   const hours = (toMinutes(b.end_time) - toMinutes(b.start_time)) / 60;
   const estimate = service ? (service.rate_unit === "hour" ? service.rate * hours : service.rate) : null;
 
   const act = (status: BookingStatus, question?: string) => {
     if (question && !window.confirm(question)) return;
-    run(() => setBookingStatus(b.id, status));
+    run(() => setBookingStatus(b.id, status), undefined, (res) => res.notice && onNotice(res.notice, !!res.warning));
   };
 
   return (
@@ -180,7 +217,7 @@ function BookingCard({ booking: b, service }: { booking: Booking; service?: Serv
               <button
                 className="btn-secondary px-4 py-2 text-rose-700"
                 disabled={pending}
-                onClick={() => act("declined", "Decline this request? The time slot will open back up.")}
+                onClick={() => act("declined", `Decline this request? The time slot will open back up and ${b.client_name} will be emailed.`)}
               >
                 <X className="size-4" /> Decline
               </button>
@@ -190,7 +227,7 @@ function BookingCard({ booking: b, service }: { booking: Booking; service?: Serv
             <button
               className="btn-secondary px-4 py-2 text-rose-700"
               disabled={pending}
-              onClick={() => act("cancelled", "Cancel this confirmed booking? The time slot will open back up.")}
+              onClick={() => act("cancelled", `Cancel this confirmed booking? The time slot will open back up and ${b.client_name} will be emailed.`)}
             >
               <X className="size-4" /> Cancel booking
             </button>
